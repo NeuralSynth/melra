@@ -61,6 +61,10 @@ All notable changes are documented here. The format follows
 
 ### Security
 
+- Overrides raise two transitive floors that `pnpm audit --prod` reported
+  through `@modelcontextprotocol/sdk`: `cross-spawn` to 7.1.1 (command and
+  argument injection on Windows) and `hono` to 4.13.26 (path confusion in its
+  AWS Lambda adapters). The lockfile moves only those two.
 - A recorded approval names the policy digest and mode it was made under, and `melra_execute` refuses it with `approval_policy_changed` under any other (a workflow node reads it as no decision). Before, a yes given under one policy file ran under another that still asked for approval, and a developer-mode server ran an enforced-mode shell's decision as in band. The operator's `melra approve` or `melra console` must load the same policy file and mode as the server. A decision an older MELRA recorded is honoured as before.
 - A read that ran on an approval and was cut off mid-dispatch (a crash, a killed process) parks as `recovery_required` with `approval_consumed` instead of returning to `planned`, so the next `melra_execute` no longer dispatches it a second time on the same yes; running it again takes a new plan and a new decision. A read that needed no approval is retried as before.
 - `melra_execute` accepts a decision holding the plain (unkeyed) render digest only for a challenge a 0.3.0-alpha.17 or alpha.18 process issued. A plain digest needs no payload key, so before, anyone able to write `melra.sqlite` without the key could plant a decision that ran a current challenge, recorded as an operator's out-of-band yes in enforced mode. A decision an older `melra approve` or `melra console` records for a newer challenge is now refused with `approval_render_mismatch`; decide it from a newer process.
